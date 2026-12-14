@@ -31,10 +31,12 @@ pip install -r requirements.txt
 python main.py
 ```
 
-A window opens. Click **Choose Image** and pick a sample image from
-`data/sample_images/` (for example `salt_and_pepper.png`), or any
-noisy image on your device. All filter results are shown side by
-side and saved in `results/`.
+A window opens. Click **Choose Clean Image** and pick a clean image
+(for example `data/sample_images/cameraman.png`). The program adds
+Gaussian, salt-and-pepper and speckle noise at low, medium and high
+intensities, applies every filter, compares them numerically with
+PSNR, shows a comparison grid, and saves the summary in
+`results/summary.txt`.
 
 ---
 
@@ -51,10 +53,12 @@ Choose Image -> Apply Filters -> Compare Results -> Choose Best Filter
 ```
 
 1. Run the project, a window opens.
-2. Click **Choose Image** and pick a noisy image.
-3. All filters are applied to it automatically.
-4. The original image and every filter result are shown side by side,
-   and the results are saved in `results/`.
+2. Click **Choose Clean Image** and pick a clean image.
+3. The program adds the three noise types at three intensities.
+4. Every filter is applied to every noisy image.
+5. Filters are compared numerically with PSNR (higher is better),
+   the comparison grid is shown, and `results/summary.txt` lists
+   the most effective filter for each noise type and intensity.
 
 ## Dataset
 
@@ -113,11 +117,19 @@ In `data/sample_images/`:
 
 ## Summary: most effective filter for each noise type
 
-| Noise type | Most effective filter | Why |
-|---|---|---|
-| Gaussian | Gaussian filter | Smooths the grainy noise and keeps the image details better than the Mean filter |
-| Salt and Pepper | Median filter | Removes the white and black dots completely without blurring the edges |
-| Speckle | Gaussian filter | Smooths the multiplied noise; the Mean filter is close at high intensity |
+Measured with PSNR against the clean image (higher is better),
+medium intensity:
+
+| Noise type | Noisy PSNR | Most effective filter | Filter PSNR |
+|---|---|---|---|
+| Gaussian | 20.56 | Gaussian filter | 25.37 |
+| Salt and Pepper | 15.04 | Median filter | 26.21 |
+| Speckle | 17.83 | Gaussian filter | 23.99 |
+
+The same winners hold at low and high intensity, except speckle
+at high intensity where the Mean filter is slightly ahead
+(20.43 against 20.18). Running the project writes the full
+numeric comparison for all intensities to `results/summary.txt`.
 
 No single filter is best for every noise type — the right filter
 depends on the type of noise in the image.
@@ -131,6 +143,23 @@ python main.py
 
 Then click **Choose Image** and pick one of the sample images
 (or any noisy image) to see all the filter results.
+
+## Requirements checklist
+
+| Requirement | Status | Details |
+|---|---|---|
+| Prepare clean images | Done | Choose a clean image from the window; `cameraman.png` is included |
+| Add Gaussian noise | Done | Added in `main.py` and `src/add_noise.py` |
+| Add Salt & Pepper noise | Done | Added in `main.py` and `src/add_noise.py` |
+| Add Speckle noise | Done | Added in `main.py` and `src/add_noise.py` |
+| Several noise intensities | Done | Low, medium and high for every noise type |
+| Average Filter | Done | `cv2.blur` |
+| Gaussian Filter | Done | `cv2.GaussianBlur` |
+| Median Filter | Done | `cv2.medianBlur` |
+| Other Filters | Done | Min, Max, Opening and Closing |
+| Comparison Grid | Done | Clean, noisy and every filtered image side by side |
+| Most Effective Filter | Done | Numeric PSNR comparison; summary in `results/summary.txt` and above |
+| Kaggle Dataset | Partial | Dataset link is above; its images need a Kaggle account to download |
 
 ## Team
 
