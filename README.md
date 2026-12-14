@@ -144,6 +144,23 @@ python main.py
 Then click **Choose Image** and pick one of the sample images
 (or any noisy image) to see all the filter results.
 
+## Requirements checklist
+
+| Requirement | Status | Details |
+|---|---|---|
+| Prepare clean images | Done | Choose a clean image from the window; `cameraman.png` is included |
+| Add Gaussian noise | Done | Added in `main.py` and `src/add_noise.py` |
+| Add Salt & Pepper noise | Done | Added in `main.py` and `src/add_noise.py` |
+| Add Speckle noise | Done | Added in `main.py` and `src/add_noise.py` |
+| Several noise intensities | Done | Low, medium and high for every noise type |
+| Average Filter | Done | `cv2.blur` |
+| Gaussian Filter | Done | `cv2.GaussianBlur` |
+| Median Filter | Done | `cv2.medianBlur` |
+| Other Filters | Done | Min, Max, Opening and Closing |
+| Comparison Grid | Done | Clean, noisy and every filtered image side by side |
+| Most Effective Filter | Done | Numeric PSNR comparison; summary in `results/summary.txt` and above |
+| Kaggle Dataset | Partial | Dataset link is above; its images need a Kaggle account to download |
+
 ## Team
 
 Team 13 — Image Processing, Sinai University.
