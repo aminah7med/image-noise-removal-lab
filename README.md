@@ -1,5 +1,43 @@
 # Image Noise Removal Laboratory
 
+## Download it on your device and start working
+
+### 1. Download the project
+
+Open a terminal in the folder where you want the project, then run:
+
+```bash
+git clone https://github.com/aminah7med/image-noise-removal-lab.git
+```
+
+> No Git on your device? Open the repository page, click the green
+> **Code** button, choose **Download ZIP**, then extract the ZIP file.
+
+### 2. Open the project folder
+
+```bash
+cd image-noise-removal-lab
+```
+
+### 3. Install the libraries (first time only)
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the project
+
+```bash
+python main.py
+```
+
+A window opens. Click **Choose Image** and pick a sample image from
+`data/sample_images/` (for example `salt_and_pepper.png`), or any
+noisy image on your device. All filter results are shown side by
+side and saved in `results/`.
+
+---
+
 **Team 13** — Image Processing project.
 
 A simple laboratory for removing noise from images using the filters
