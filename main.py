@@ -7,6 +7,9 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
+# Store the selected clean image and generated noisy images
+selected_image = None
+noisy_images = {}
 
 # Add the three noise types at low, medium and high intensities
 def add_noise(image):
@@ -53,73 +56,140 @@ def psnr(clean, image):
 
 
 # This function runs when we click the "Choose Image" button
+# Choose Image Function
 def choose_image():
-    # Open a window to choose the clean image
-    path = filedialog.askopenfilename(title="Choose a clean image")
+
+    global selected_image, noisy_images
+
+    path = filedialog.askopenfilename(
+        title="Choose a clean image",
+        filetypes=[("Images", "*.png *.jpg *.jpeg *.bmp")]
+    )
+
     if not path:
         return
 
-    # Read the image as grayscale
-    clean = cv2.imread(path, 0)
-    if clean is None:
+    # Read image as grayscale
+    selected_image = cv2.imread(path, 0)
+
+    if selected_image is None:
         label.config(text="Could not read this image")
         return
+
+    # Generate all noise types and intensities
+    noisy_images = add_noise(selected_image)
+
     label.config(text=os.path.basename(path))
 
-    # Add every noise type at every intensity
-    noisy_images = add_noise(clean)
+    # Show dashboard buttons after selecting image
+    for widget in dashboard_frame.winfo_children():
+        widget.destroy()
 
-    # Compare every filter with PSNR and find the best filter for each noise type
-    os.makedirs("results", exist_ok=True)
-    lines = []
-    best = {}
-    for (noise_name, intensity), noisy in noisy_images.items():
-        scores = [(psnr(clean, filtered), filter_name)
-                  for filter_name, filtered in apply_filters(noisy)]
-        scores.sort(reverse=True)
-        lines.append(f"{noise_name} ({intensity}): noisy PSNR = {psnr(clean, noisy):.2f}, "
-                     f"best filter = {scores[0][1]} (PSNR = {scores[0][0]:.2f})")
-        best.setdefault(noise_name, []).append(scores[0][1])
+    tk.Label(
+        dashboard_frame,
+        text="Choose Noise Type",
+        font=("Arial", 13, "bold")
+    ).pack(pady=10)
 
-    # Write the summary in a text file and show it in the window
-    summary = "\n".join(lines)
-    with open("results/summary.txt", "w") as file:
-        file.write(summary)
-    print(summary)
-    label.config(text="  |  ".join(
-        f"{noise}: best is {max(set(names), key=names.count)}"
-        for noise, names in best.items()))
+    for noise_type in ["Gaussian", "Salt and Pepper", "Speckle"]:
 
-    # Show a comparison grid: clean, noisy and filtered images (medium intensity)
-    plt.figure(figsize=(16, 7))
-    row = 0
-    for noise_name in ["Gaussian", "Salt and Pepper", "Speckle"]:
-        noisy = noisy_images[(noise_name, "medium")]
-        images = [("Clean", clean), ("Noisy", noisy)] + apply_filters(noisy)
-        for column, (title, img) in enumerate(images, 1):
-            plt.subplot(3, 9, row * 9 + column)
-            plt.imshow(img, cmap="gray", vmin=0, vmax=255)
-            plt.title(f"{noise_name}\n{title}" if column == 2 else title, fontsize=8)
-            plt.axis("off")
-        row += 1
-    plt.tight_layout()
-    plt.show()
+        tk.Button(
+            dashboard_frame,
+            text=noise_type,
+            width=25,
+            font=("Arial", 11),
+            command=lambda n=noise_type: show_noise_category(n)
+        ).pack(pady=5)
+
+# Display selected noise category
+def show_noise_category(noise_type):
+
+    result_window = tk.Toplevel(window)
+    result_window.title(noise_type + " Results")
+    result_window.geometry("1100x750")
+
+    tk.Label(
+        result_window,
+        text=noise_type + " Noise",
+        font=("Arial", 16, "bold")
+    ).pack(pady=10)
+
+    # Show Low, Medium and High intensities
+    fig = plt.figure(figsize=(14, 8))
+
+    levels = ["low", "medium", "high"]
+
+    for row, intensity in enumerate(levels):
+
+        noisy = noisy_images[(noise_type, intensity)]
+
+        # Apply filters
+        images = [
+            ("Clean", selected_image),
+            ("Noisy", noisy)
+        ] + apply_filters(noisy)
+
+        # Display comparison grid
+        for col, (title, img) in enumerate(images):
+
+            ax = fig.add_subplot(3, 9, row * 9 + col + 1)
+
+            ax.imshow(img, cmap="gray", vmin=0, vmax=255)
+
+            ax.set_title(
+                f"{intensity}\n{title}" if col == 0
+                else title,
+                fontsize=8
+            )
+
+            ax.axis("off")
+
+    fig.tight_layout()
+
+    from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+
+    canvas = FigureCanvasTkAgg(fig, master=result_window)
+    canvas.draw()
+    canvas.get_tk_widget().pack(fill="both", expand=True)
+
+    tk.Button(
+        result_window,
+        text="Back to Dashboard",
+        command=result_window.destroy
+    ).pack(pady=10)
 
 
-# Make the main window
+
+# Main Dashboard
 window = tk.Tk()
-window.title("Image Noise Removal Laboratory - Team 13")
-window.geometry("700x180")
 
-# Add the title text
-tk.Label(window, text="Image Noise Removal Laboratory", font=("Arial", 14, "bold")).pack(pady=15)
+window.title("Image Noise Removal Laboratory ")
+window.geometry("700x450")
 
-# Add the button to choose the image
-tk.Button(window, text="Choose Clean Image", font=("Arial", 12), command=choose_image).pack(pady=10)
+tk.Label(
+    window,
+    text="Image Noise Removal Laboratory",
+    font=("Arial", 16, "bold")
+).pack(pady=20)
 
-# Add a small text under the button
-label = tk.Label(window, text="No image chosen yet")
+# Choose image button
+tk.Button(
+    window,
+    text="Choose Clean Image",
+    font=("Arial", 12),
+    command=choose_image
+).pack(pady=10)
+
+# Selected image status
+label = tk.Label(
+    window,
+    text="No image chosen yet",
+    font=("Arial", 10)
+)
 label.pack(pady=10)
 
-# Keep the window open
+# Dashboard buttons container
+dashboard_frame = tk.Frame(window)
+dashboard_frame.pack(pady=10)
+
 window.mainloop()
