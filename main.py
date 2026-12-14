@@ -81,6 +81,19 @@ def choose_image():
 
     label.config(text=os.path.basename(path))
 
+    # Compare every filter with PSNR and write the summary
+    os.makedirs("results", exist_ok=True)
+    lines = []
+    for (noise_name, intensity), noisy in noisy_images.items():
+        scores = [(psnr(selected_image, filtered), filter_name)
+                  for filter_name, filtered in apply_filters(noisy)]
+        scores.sort(reverse=True)
+        lines.append(f"{noise_name} ({intensity}): noisy PSNR = {psnr(selected_image, noisy):.2f}, "
+                     f"best filter = {scores[0][1]} (PSNR = {scores[0][0]:.2f})")
+    with open("results/summary.txt", "w") as file:
+        file.write("\n".join(lines))
+    print("\n".join(lines))
+
     # Show dashboard buttons after selecting image
     for widget in dashboard_frame.winfo_children():
         widget.destroy()
