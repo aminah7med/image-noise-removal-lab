@@ -56,10 +56,22 @@ Choose Image -> Apply Filters -> Compare Results -> Choose Best Filter
 4. The original image and every filter result are shown side by side,
    and the results are saved in `results/`.
 
+## Dataset
+
+https://www.kaggle.com/competitions/image-denoising-with-ga-ns/data
+
+Clean images from the dataset can be put in `data/sample_images/`
+and tested from the **Choose Image** window. The sample images
+already in the repo were prepared from the clean `cameraman.png`.
+
 ## Noise types
 
-- Salt and Pepper noise: random white (255) and black (0) dots
 - Gaussian noise: small random changes on every pixel, the image looks grainy
+- Salt and Pepper noise: random white (255) and black (0) dots
+- Speckle noise: random changes multiplied by the pixel values
+
+Every noise type was added at **three intensities: low, medium and
+high**, using `src/add_noise.py`.
 
 ## Filters used (from the sections only)
 
@@ -81,7 +93,8 @@ image-noise-removal-lab/
 ├── README.md
 ├── requirements.txt
 ├── src/
-│   └── noise_removal.py      # same filters, without the window
+│   ├── noise_removal.py      # same filters, without the window
+│   └── add_noise.py          # add the 3 noise types at 3 intensities
 ├── notebooks/                # experiments (Jupyter notebooks)
 ├── data/
 │   └── sample_images/        # sample images to test with
@@ -94,8 +107,20 @@ image-noise-removal-lab/
 In `data/sample_images/`:
 
 - `cameraman.png` — the clean original image
-- `salt_and_pepper.png` — same image with Salt and Pepper noise
-- `gaussian_noise.png` — same image with Gaussian noise
+- `gaussian_low.png`, `gaussian_medium.png`, `gaussian_high.png`
+- `salt_and_pepper_low.png`, `salt_and_pepper_medium.png`, `salt_and_pepper_high.png`
+- `speckle_low.png`, `speckle_medium.png`, `speckle_high.png`
+
+## Summary: most effective filter for each noise type
+
+| Noise type | Most effective filter | Why |
+|---|---|---|
+| Gaussian | Gaussian filter | Smooths the grainy noise and keeps the image details better than the Mean filter |
+| Salt and Pepper | Median filter | Removes the white and black dots completely without blurring the edges |
+| Speckle | Gaussian filter | Smooths the multiplied noise; the Mean filter is close at high intensity |
+
+No single filter is best for every noise type — the right filter
+depends on the type of noise in the image.
 
 ## How to run
 
